@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Toko Zek — Final (Deluxe Revisi)</title>
+
+<!-- Poppins font 100% -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<meta name="theme-color" content="#3b82f6">
+
+<style>
+/* =========================================================================
+   Toko Zek — Final Deluxe (revisi loading + logout bg + dark gradient + spacing)
+   - Semua teks: Poppins
+   - Tema: Biru gradasi
+   - Transisi tema halus (0.7s)
+   - Loading overlay saat pertama load
+   ========================================================================= */
+
+/* ----------------- Root / Light Theme ----------------- */
+:root{
+  --grad1:#3b82f6;
+  --grad2:#6366f1;
+  --accent:var(--grad1);
+  --bg:#f6f9ff;
+  --card:#ffffff;
+  --text:#0f1724;
+  --muted:#6b7280;
+  --muted-2:#9ca3af;
+  --shadow: 0 12px 30px rgba(2,6,23,0.08);
+  --radius:14px;
+  --glass: rgba(255,255,255,0.06);
+  --transition-fast: 180ms;
+  --transition-slow: 700ms;
+  --gap-form:14px;
+}
+
+/* ----------------- Dark Theme Variables with background gradient ----------------- */
+body.dark{
+  --grad1:#0ea5e9;
+  --grad2:#1e3a8a;
+  --accent:#0ea5e9;
+  --bg:#071022;
+  --card:#0f1724;
+  --text:#e6eef8;
+  --muted:#9ca3af;
+  --muted-2:#6b7280;
+  --shadow: 0 12px 30px rgba(0,0,0,0.6);
+  --glass: rgba(255,255,255,0.03);
+}
+
+/* ----------------- Global ----------------- */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:'Poppins',sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;transition:all var(--transition-slow) ease-in-out}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:transparent}
+img{max-width:100%;display:block}
+
+/* ----------------- Dark-mode body background gradient (applies when .dark) ----------------- */
+body.dark{
+  background: linear-gradient(180deg, #071022 0%, #0b1930 60%);
+}
+
+/* ================= Loading overlay ================= */
+#loaderOverlay{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background: linear-gradient(135deg,var(--grad1),var(--grad2));
+  color:#fff;font-weight:700;font-family:'Poppins',sans-serif;font-size:1.1rem;
+  transition:opacity .6s ease, transform .6s ease;
+}
+#loaderOverlay.hidden{opacity:0;pointer-events:none;transform:scale(.98);}
+
+/* small animated dots */
+.loader-dots{display:inline-flex;gap:8px;margin-left:10px}
+.loader-dots span{width:8px;height:8px;background:rgba(255,255,255,0.9);border-radius:50%;display:inline-block;animation:loaderBounce 1s infinite}
+.loader-dots span:nth-child(2){animation-delay:.12s}
+.loader-dots span:nth-child(3){animation-delay:.24s}
+@keyframes loaderBounce{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+/* ================= Header / Navbar ================= */
+header{
+  position:sticky;top:0;z-index:1200;
+  background:linear-gradient(90deg,var(--grad1),var(--grad2));
+  color:#fff;padding:12px 0;box-shadow:0 6px 18px rgba(0,0,0,0.08);backdrop-filter: blur(6px);
+  transition:background var(--transition-slow);
+}
+.nav{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.nav-links{display:flex;gap:16px;list-style:none;margin:0;padding:0}
+.nav-links a{color:rgba(255,255,255,0.95);font-weight:600;cursor:pointer}
+.nav-links a.active{text-decoration:underline}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{background:rgba(255,255,255,0.08);color:#fff;padding:8px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s}
+.icon-btn:active{transform:scale(.98)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.hamburger span{width:22px;height:3px;background:#fff;border-radius:3px}
+.cart-bubble{position:relative}
+.cart-count{position:absolute;top:-7px;right:-8px;background:#fff;color:var(--grad1);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+
+/* Logout wrapper background + button */
+.logout-wrap{
+  display:inline-flex;align-items:center;padding:6px;border-radius:12px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  box-shadow: 0 8px 30px rgba(2,6,23,0.12);
+  transition:all .18s;
+}
+.logout-wrap .logout-bg{
+  display:inline-flex;align-items:center;border-radius:999px;padding:6px;
+  background: linear-gradient(90deg,var(--grad1),var(--grad2));
+  box-shadow: 0 8px 30px rgba(59,130,246,0.18);
+}
+#adminLogoutBtn{
+  background:transparent;color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;border:0;cursor:pointer;
+  font-family:'Poppins',sans-serif;
+}
+.logout-wrap:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(2,6,23,0.16)}
+
+/* ================= Slide menu (mobile) ================= */
+.slide-menu{position:fixed;top:0;right:-320px;width:320px;height:100%;background:var(--card);color:var(--text);box-shadow:-12px 0 30px rgba(0,0,0,0.12);transition:right .28s;padding:22px;z-index:1300;border-radius:12px 0 0 12px}
+.slide-menu.open{right:0}
+.slide-menu a{display:block;padding:12px 8px;color:var(--grad1);font-weight:600;border-radius:8px}
+.slide-menu .close-small{margin-bottom:12px;display:flex;justify-content:flex-end;color:var(--muted);cursor:pointer}
+
+/* ================= Hero ================= */
+.hero{background:linear-gradient(90deg,var(--grad1),var(--grad2));color:#fff;text-align:center;padding:52px 20px 110px;position:relative;overflow:visible;transition:all var(--transition-slow)}
+.hero.dark{background:linear-gradient(90deg,var(--grad1),rgba(0,0,0,0.12))}
+.hero h1{font-size:2.6rem;margin-bottom:8px;font-weight:700}
+.hero p{margin-bottom:16px;opacity:.95}
+.searchbar{display:inline-flex;gap:8px;align-items:center;width:100%;max-width:760px;border-radius:999px;padding:8px;background:rgba(255,255,255,0.12);transition:all .28s}
+.searchbar input{flex:1;border:0;padding:12px 16px;border-radius:999px;background:transparent;color:#fff;outline:none;font-size:1rem;font-family:'Poppins',sans-serif}
+.searchbar button{background:#fff;color:var(--grad1);padding:10px 18px;border-radius:999px;border:0;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.05));pointer-events:none}
+.curve{position:relative;left:0;right:0;bottom:0;height:80px;overflow:hidden;margin-top:-80px}
+.curve svg path{fill:var(--card) !important;transition:fill var(--transition-slow) !important}
+
+/* ================= Layout / Sections ================= */
+.container{max-width:1200px;margin:20px auto;padding:0 20px}
+.section-title{font-size:1.6rem;text-align:center;margin:10px 0 18px;font-weight:700}
+
+/* ================= Categories / Filters ================= */
+.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.category-card{background:var(--card);padding:18px;border-radius:12px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:transform var(--transition-fast);min-height:110px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.category-card:hover{transform:translateY(-6px)}
+.category-icon{font-size:1.6rem;margin-bottom:6px} /* only emoji - no rectangle */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.filter-btn{padding:8px 12px;border-radius:999px;border:1.5px solid var(--grad1);background:transparent;color:var(--grad1);cursor:pointer;font-weight:700;font-family:'Poppins',sans-serif}
+.filter-btn.active{background:linear-gradient(90deg,var(--grad1),var(--grad2));color:#fff;border-color:transparent}
+
+/* ================= Products list ================= */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.product-card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s}
+.product-card:hover{transform:translateY(-6px);box-shadow:0 20px 44px rgba(0,0,0,0.08)}
+.prod-img{height:180px;background:var(--card);display:flex;align-items:center;justify-content:center}
+.prod-img img{width:100%;height:180px;object-fit:cover}
+.prod-body{padding:14px}
+.prod-title{font-weight:700;margin-bottom:6px}
+.prod-price{color:var(--grad1);font-weight:800;margin-bottom:8px}
+.add-btn{background:linear-gradient(90deg,var(--grad1),var(--grad2));color:#fff;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;border:0;transition:transform .12s;font-family:'Poppins',sans-serif}
+.add-btn:active{transform:scale(.98)}
+.add-anim { animation: addPop .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes addPop { 0%{transform:scale(.98)} 60%{transform:scale(1.06)} 100%{transform:scale(1)} }
+
+/* ================= Modals (cart/checkout/login/edit) ================= */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.55);z-index:2000;padding:18px}
+.modal.show{display:flex}
+.modal-card{width:100%;max-width:760px;background:var(--card);padding:20px;border-radius:12px;box-shadow:0 18px 60px rgba(2,6,23,0.2);position:relative;animation:pop .26s;transition:all var(--transition-slow)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.close-x{position:absolute;right:12px;top:10px;background:transparent;border:0;font-size:20px;cursor:pointer;color:var(--muted)}
+.cart-items{max-height:420px;overflow:auto;margin-bottom:12px}
+.cart-row{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.qty-controls{display:inline-flex;align-items:center;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,0.06)}
+.toast{position:fixed;right:18px;bottom:18px;padding:12px 14px;border-radius:12px;color:#fff;z-index:4000;box-shadow:0 12px 36px rgba(2,6,23,0.2)}
+
+/* ----------------- Form Inputs (global) ----------------- */
+.form-grid{display:grid;gap:var(--gap-form)}
+.form-grid input, .form-grid textarea, .form-grid select, input[type="text"], input[type="number"], input[type="tel"], input[type="password"]{
+  font-family:'Poppins',sans-serif;
+  width:100%;
+  padding:14px 16px;
+  border-radius:12px;
+  border:1px solid rgba(0,0,0,0.08);
+  background:var(--card);
+  outline:none;
+  transition:box-shadow .18s, border-color .18s, background .18s;
+  color:var(--text);
+}
+.form-grid textarea{min-height:96px;resize:vertical}
+.form-grid input:focus, .form-grid textarea:focus, .form-grid select:focus{
+  box-shadow:0 10px 30px rgba(59,130,246,0.08);
+  border-color:var(--grad1);
+}
+
+/* ================= Checkout-specific styling ================= */
+.checkout-card{
+  max-width:720px;
+  width:100%;
+  margin:0 auto;
+  background:var(--card);
+  padding:20px;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  transition:all var(--transition-slow);
+}
+.checkout-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.checkout-actions{display:flex;gap:10px;align-items:center}
+.btn-clear{
+  background:linear-gradient(90deg,var(--grad1),var(--grad2));
+  color:#fff;padding:12px;border-radius:12px;font-weight:700;border:0;cursor:pointer;font-family:'Poppins',sans-serif;
+  transition:transform .12s, box-shadow .12s;
+}
+.btn-clear:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(59,130,246,0.12)}
+
+.btn-primary{
+  background:linear-gradient(90deg,var(--grad1),var(--grad2));
+  color:#fff;padding:12px;border-radius:12px;font-weight:800;border:0;cursor:pointer;font-family:'Poppins',sans-serif;
+  box-shadow:0 10px 30px rgba(59,130,246,0.12);
+  transition:transform .12s, box-shadow .12s;
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(59,130,246,0.16)}
+
+/* ================= Admin Page Styles (one product per row for clean look) ================= */
+#adminPage{display:none;padding:36px 20px;background:transparent;min-height:60vh}
+.admin-wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:22px}
+.admin-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.admin-catalog-grid{display:grid;grid-template-columns:1fr;gap:18px} /* 1 product per row */
+.admin-product-card{
+  background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:flex-start;transition:transform .18s;
+}
+.admin-product-card:hover{transform:translateY(-6px)}
+.admin-product-card img{width:260px;height:150px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.admin-product-meta{display:flex;flex-direction:column;gap:12px;flex:1}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-actions .btn{padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif}
+.btn-edit{background:linear-gradient(90deg,var(--grad1),var(--grad2));color:#fff}
+.btn-delete{background:#ff6b6b;color:#fff}
+.btn-up{background:#f3f4f6;color:var(--text)}
+.btn-down{background:#fff5f0;color:var(--text)}
+
+/* admin right column form */
+.card{background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:left}
+
+/* ================= Footer ================= */
+footer{background:#071022;color:#dbeafe;padding:28px 20px;margin-top:28px}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.footer a{color:#9fb6d8;text-decoration:none}
+.footer-bottom{text-align:center;margin-top:12px;color:#9fb6d8}
+
+/* ================= Responsive tweaks ================= */
+@media(max-width:980px){ .admin-wrap{grid-template-columns:1fr} }
+@media(max-width:860px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .products-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .admin-product-card{flex-direction:column}
+  .admin-product-card img{width:100%;height:180px}
+}
+
+/* Accessibility */
+[role="dialog"]{outline:none}
+[aria-live]{border:0}
+</style>
+</head>
+<body>
+
+<!-- ================= LOADER OVERLAY (Memuat...) ================= -->
+<div id="loaderOverlay" aria-hidden="false">
+  <div style="text-align:center">
+    <div style="font-size:1.25rem">Memuat...</div>
+    <div class="loader-dots" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="nav">
+    <div class="brand">🛒 <strong>Toko Zek</strong></div>
+
+    <!-- Nav links -->
+    <ul class="nav-links" id="navLinks">
+      <li><a data-target="home" class="nav-link active">Beranda</a></li>
+      <li><a data-target="categories" class="nav-link">Kategori</a></li>
+      <li><a data-target="products" class="nav-link">Produk</a></li>
+      <li><a data-target="contact" class="nav-link">Kontak</a></li>
+    </ul>
+
+    <!-- Right actions: theme, admin login, cart, dynamic logout (visible in admin) -->
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="hamburger" id="hamb" role="button" aria-label="Menu" onclick="toggleSlide()">
+        <span></span><span></span><span></span>
+      </div>
+
+      <div class="nav-actions" role="navigation" aria-label="Aksi">
+        <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-pressed="false">🌙</button>
+        <button class="icon-btn" id="adminBtn" title="Admin login" onclick="showLogin()">🧑‍💻</button>
+        <div class="icon-btn cart-bubble" id="cartBtn" onclick="openCart()" title="Buka Keranjang" role="button" aria-haspopup="dialog" aria-controls="cartModal">🛍️
+          <div class="cart-count" id="cartCount">0</div>
+        </div>
+
+        <!-- logout wrapper (bg + shadow) -->
+        <div class="logout-wrap" id="logoutWrap" style="display:none">
+          <div class="logout-bg">
+            <button id="adminLogoutBtn" title="Logout Admin" onclick="logoutAdmin()" aria-hidden="true">Logout</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= SLIDE MENU (mobile) ================= -->
+<div class="slide-menu" id="slideMenu" aria-hidden="true">
+  <div class="close-small" onclick="toggleSlide()">✕</div>
+  <a href="#home" data-target="home" onclick="navTo(event)">Beranda</a>
+  <a href="#categories" data-target="categories" onclick="navTo(event)">Kategori</a>
+  <a href="#products" data-target="products" onclick="navTo(event)">Produk</a>
+  <a href="#contact" data-target="contact" onclick="navTo(event)">Kontak</a>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home" aria-labelledby="heroTitle">
+  <h1 id="heroTitle">Belanja Mudah, Aman & Terpercaya</h1>
+  <p>Temukan produk pilihan dari kategori favoritmu</p>
+  <div class="searchbar" style="margin:0 auto;">
+    <input id="searchInput" placeholder="Cari produk atau kategori..." aria-label="Cari produk">
+    <button id="searchBtn">Cari</button>
+  </div>
+</section>
+
+<!-- curved separator (adapts to dark/light) -->
+<div class="curve" aria-hidden="true">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0,20 C360,80 1080,0 1440,60 L1440,80 L0,80 Z"></path></svg>
+</div>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="container" id="mainContainer">
+  <!-- CATEGORIES -->
+  <section id="categories" style="margin-top:14px">
+    <h2 class="section-title">Kategori Produk</h2>
+    <div class="category-grid" id="categoryGrid"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" style="margin-top:28px">
+    <h2 class="section-title">Produk Populer</h2>
+    <div class="filter-bar" id="filterBar"></div>
+    <div class="products-grid" id="productGrid" aria-live="polite"></div>
+    <div id="noResults" style="display:none;text-align:center;color:var(--muted);margin-top:18px">Produk tidak ditemukan</div>
+  </section>
+</main>
+
+<!-- ================= CART MODAL ================= -->
+<div class="modal" id="cartModal" aria-hidden="true" role="dialog" aria-labelledby="cartTitle" aria-modal="true">
+  <div class="modal-card" role="document">
+    <button class="close-x" onclick="closeCart()" aria-label="Tutup Keranjang">✕</button>
+    <h3 id="cartTitle">Keranjang Belanja</h3>
+    <div class="cart-items" id="cartItems" aria-live="polite"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800">
+      <div>Total</div>
+      <div id="cartTotal">Rp 0</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn-primary" style="flex:1" id="btnCheckout">Checkout</button>
+      <!-- Kosongkan button improved (visible in dark mode) -->
+      <button class="btn-clear" style="flex:1" id="btnClearCart">Kosongkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHECKOUT MODAL (redesigned & spaced) ================= -->
+<div class="modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-labelledby="checkoutTitle" aria-modal="true">
+  <div class="modal-card" role="document" style="max-width:720px">
+    <button class="close-x" onclick="closeCheckout()" aria-label="Tutup Checkout">✕</button>
+    <h3 id="checkoutTitle">Checkout — Data Pengiriman</h3>
+
+    <!-- centered checkout card -->
+    <div class="checkout-card" style="margin-top:12px">
+      <div class="form-grid checkout-grid" style="margin-bottom:8px">
+        <input id="custName" placeholder="Nama lengkap" aria-label="Nama lengkap" />
+        <input id="custPhone" placeholder="Nomor telepon (contoh: 08xxxxxxxx)" aria-label="Nomor telepon (WA)" />
+        <textarea id="custAddress" placeholder="Alamat lengkap (jalan, kota, pos)" aria-label="Alamat lengkap"></textarea>
+        <select id="payMethod" aria-label="Metode pembayaran">
+          <option value="cod">Bayar di tempat (COD)</option>
+          <option value="va">Transfer Bank (VA)</option>
+          <option value="ewallet">E-Wallet</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
+        <div style="color:var(--muted)">Total saat ini</div>
+        <div id="cartTotal2" style="font-weight:800;color:var(--grad1)">Rp 0</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn-primary" id="submitOrder" style="flex:1">Bayar Sekarang</button>
+        <!-- Batal disamakan dengan Kosongkan -->
+        <button class="btn-clear" id="cancelCheckout" style="flex:1">Batal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOGIN MODAL (redesigned & spaced) ================= -->
+<div class="modal" id="loginModal" aria-hidden="true" role="dialog" aria-labelledby="loginTitle" aria-modal="true">
+  <div class="modal-card" role="document" style="max-width:420px">
+    <button class="close-x" id="closeLogin" onclick="closeLogin()">✕</button>
+    <h3 id="loginTitle">Admin Login</h3>
+    <div style="margin-top:12px" class="card">
+      <div class="form-grid" style="gap:16px">
+        <input id="loginUser" placeholder="Username" autocomplete="username" aria-label="Username" />
+        <input id="loginPass" placeholder="Password" type="password" autocomplete="current-password" aria-label="Password" />
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" id="btnLogin" style="flex:1">Login</button>
+          <button class="btn-clear" id="btnCancelLogin" style="flex:1">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EDIT PRODUCT MODAL (admin) ================= -->
+<div class="modal" id="editModal" aria-hidden="true" role="dialog" aria-labelledby="editTitle" aria-modal="true">
+  <div class="modal-card" role="document" style="max-width:560px">
+    <button class="close-x" onclick="closeEdit()">✕</button>
+    <h3 id="editTitle">Edit Produk</h3>
+    <div style="margin-top:12px" class="card">
+      <div class="form-grid" style="gap:12px">
+        <input id="editImg" placeholder="URL gambar (opsional)" />
+        <input id="editName" placeholder="Nama produk" />
+        <input id="editPrice" placeholder="Harga (angka saja)" />
+        <select id="editCategory">
+          <option value="fashion">Fashion</option><option value="elektronik">Elektronik</option><option value="makanan">Makanan</option><option value="kendaraan">Kendaraan</option><option value="rumah">Rumah Tangga</option>
+        </select>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" id="saveEdit" style="flex:1">Simpan Perubahan</button>
+          <button class="btn-clear" id="cancelEdit" style="flex:1">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADMIN PAGE (catalog only; bottom table removed) ================= -->
+<section id="adminPage" aria-hidden="true">
+  <div class="admin-wrap">
+    <div class="card">
+      <div class="admin-controls">
+        <div>
+          <h2 style="margin:0;color:var(--grad1)">Dashboard Admin</h2>
+          <div class="small" style="color:var(--muted)">Kelola produk — tambah / edit / hapus / atur harga</div>
+        </div>
+        <!-- small logout inside admin controls -->
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btnAdminLogout" class="icon-btn" title="Logout">Logout</button>
+        </div>
+      </div>
+
+      <!-- Admin product grid (1 product per row) -->
+      <div id="adminCatalog" class="admin-catalog-grid" aria-live="polite"></div>
+
+    </div>
+
+    <!-- Right column: add product (improved spacing) -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:10px;color:var(--grad1)">Tambah Produk</div>
+      <div class="form-grid" style="gap:14px">
+        <input id="adminImg" placeholder="URL gambar (opsional)" />
+        <input id="adminName" placeholder="Nama produk" />
+        <input id="adminPrice" placeholder="Harga (angka saja)" />
+        <select id="adminCategory">
+          <option value="fashion">Fashion</option><option value="elektronik">Elektronik</option><option value="makanan">Makanan</option><option value="kendaraan">Kendaraan</option><option value="rumah">Rumah Tangga</option>
+        </select>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" id="btnAddProduct" style="flex:1">Tambah Produk</button>
+          <button class="btn-clear" id="btnResetProducts" style="flex:1">Reset Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOAST CONTAINER (A11y: aria-live) ================= -->
+<div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ================= FOOTER ================= -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div>
+      <h4>Toko Zek</h4>
+      <p>Toko online tugas informatika wok 😋</p>
+    </div>
+    <div>
+      <h4>Kontak</h4>
+      <div>📧 info@tokozek.com</div>
+      <div>📱 +62 822-8869-1614</div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Toko Zek. All rights reserved.</div>
+</footer>
+
+<!-- =================== SCRIPT =================== -->
+<script>
+/* =========================================================================
+   Toko Zek - Script Final Deluxe
+   - Semua fungsi asli dipertahankan
+   - Revisi: loading overlay, logout bg wrapper, dark background grad, unified buttons
+   ========================================================================= */
+
+/* ----------------- Storage keys & defaults ----------------- */
+const DEFAULT_PRODUCTS = [
+  {id:1,name:'Kaos Polo',price:150000,category:'fashion',seed:'kaos-polo'},
+  {id:2,name:'Laptop Slim',price:8500000,category:'elektronik',seed:'laptop-slim'},
+  {id:3,name:'Burger Spesial',price:45000,category:'makanan',seed:'burger-spesial'},
+  {id:4,name:'Motor Sport',price:24000000,category:'kendaraan',seed:'motor-sport'},
+  {id:5,name:'Blender Serbaguna',price:300000,category:'rumah',seed:'blender-serbaguna'}
+];
+const CATEGORIES = [
+  {id:'semua',name:'Semua'}, {id:'fashion',name:'Fashion'}, {id:'elektronik',name:'Elektronik'},
+  {id:'makanan',name:'Makanan'}, {id:'kendaraan',name:'Kendaraan'}, {id:'rumah',name:'Rumah Tangga'}
+];
+const KEY_PRODUCTS = 'tz_v7_products';
+const KEY_CART = 'tz_v7_cart';
+const THEME_KEY = 'tz_v7_theme';
+
+/* ----------------- App state ----------------- */
+let products = JSON.parse(localStorage.getItem(KEY_PRODUCTS) || 'null') || DEFAULT_PRODUCTS.slice();
+let cart = (function(){
+  try{
+    const raw = localStorage.getItem(KEY_CART);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if(Array.isArray(parsed)) return parsed.map(it => ({ id: Number(it.id)||0, qty: Math.max(0, Number(it.qty)||0) })).filter(it => it.id>0 && it.qty>0);
+    return [];
+  }catch(e){ return []; }
+})();
+let currentFilter = 'semua';
+let editingId = null;
+
+/* ----------------- helpers ----------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function formatR(n){ return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+function imgSeedUrl(seed){ return `https://picsum.photos/seed/${encodeURIComponent(seed)}/900/600`; }
+function saveProducts(){ localStorage.setItem(KEY_PRODUCTS, JSON.stringify(products)); }
+function saveCart(){ 
+  cart = Array.isArray(cart) ? cart.map(it=>({id:Number(it.id)||0, qty:Math.max(0, Math.round(Number(it.qty)||0))})).filter(it=>it.id>0 && it.qty>0) : [];
+  localStorage.setItem(KEY_CART, JSON.stringify(cart)); 
+}
+
+/* ----------------- Render categories & filters ----------------- */
+function renderCategories(){
+  const grid = $('#categoryGrid'); grid.innerHTML = '';
+  CATEGORIES.forEach(cat=>{
+    const el = document.createElement('div'); el.className='category-card'; el.dataset.cat=cat.id;
+    el.innerHTML = `<div class="category-icon">${cat.id==='fashion'?'👗':cat.id==='elektronik'?'📱':cat.id==='makanan'?'🍲':cat.id==='kendaraan'?'🚗':cat.id==='rumah'?'🏠':'🧾'}</div><h3>${cat.name}</h3>`;
+    el.addEventListener('click', ()=>{ applyFilter(cat.id); });
+    grid.appendChild(el);
+  });
+  const fb = $('#filterBar'); fb.innerHTML = '';
+  CATEGORIES.forEach((cat,i)=>{
+    const b = document.createElement('button'); b.className='filter-btn'; b.textContent=cat.name; b.dataset.cat=cat.id;
+    if(cat.id==='semua') b.classList.add('active');
+    b.addEventListener('click', ()=> applyFilter(cat.id));
+    fb.appendChild(b);
+  });
+}
+
+/* ----------------- Render product grid ----------------- */
+function renderProducts(filter='semua', query=''){
+  const grid = $('#productGrid'); grid.innerHTML = '';
+  const list = products.filter(p => (filter==='semua' || p.category === filter))
+                       .filter(p => (p.name + ' ' + p.category).toLowerCase().includes((query||'').toLowerCase()));
+  if(list.length === 0) $('#noResults').style.display='block'; else $('#noResults').style.display='none';
+  list.forEach(p=>{
+    const imgUrl = p.seed? imgSeedUrl(p.seed) : (p.img || imgSeedUrl(p.name));
+    const card = document.createElement('div'); card.className='product-card';
+    card.innerHTML = `
+      <div class="prod-img"><img src="${imgUrl}" alt="${p.name}" loading="lazy"></div>
+      <div class="prod-body">
+        <div class="prod-title">${p.name}</div>
+        <div class="prod-price">${formatR(p.price)}</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div style="color:var(--muted)">${'⭐'.repeat(4)}</div></div>
+        <button class="add-btn" data-id="${p.id}" aria-label="Tambah ${p.name} ke keranjang">Tambah ke Keranjang</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  const productAddBtns = document.querySelectorAll('#productGrid .add-btn[data-id]');
+  productAddBtns.forEach(b=>{
+    b.removeEventListener('click', addBtnHandler);
+    b.addEventListener('click', addBtnHandler);
+  });
+}
+
+/* ----------------- Add to cart ----------------- */
+function addBtnHandler(e){
+  const btn = e.currentTarget;
+  const id = Number(btn.dataset.id);
+  btn.classList.add('add-anim');
+  setTimeout(()=> btn.classList.remove('add-anim'), 340);
+  addToCart(id);
+}
+function addToCart(id){
+  if(!Number.isFinite(id) || id <= 0) return;
+  const found = cart.find(c=>c.id===id);
+  if(found) found.qty = Number(found.qty) + 1;
+  else cart.push({id, qty:1});
+  saveCart(); updateCartUI(); showToast('Produk ditambahkan ke keranjang', 'success');
+}
+function updateCartUI(){
+  let count = 0;
+  if(Array.isArray(cart) && cart.length){
+    count = cart.reduce((s,i)=> s + (Number(i.qty) && Number(i.qty)>0 ? Number(i.qty) : 0), 0);
+  } else count = 0;
+  $('#cartCount').textContent = count;
+}
+
+/* ----------------- Cart modal ----------------- */
+function openCart(){
+  renderCartModal(); $('#cartModal').classList.add('show'); $('#cartModal').setAttribute('aria-hidden','false');
+}
+function closeCart(){ $('#cartModal').classList.remove('show'); $('#cartModal').setAttribute('aria-hidden','true'); }
+function renderCartModal(){
+  const cont = $('#cartItems'); cont.innerHTML = '';
+  if(!Array.isArray(cart) || cart.length===0){ cont.innerHTML = '<div style="padding:12px;color:var(--muted)">Keranjang kosong</div>'; $('#cartTotal').textContent='Rp 0'; $('#cartTotal2').textContent='Rp 0'; return; }
+  let total=0;
+  cart.forEach(ci=>{
+    const p = products.find(x=>x.id===ci.id);
+    if(!p) return;
+    const qty = Math.max(0, Number(ci.qty) || 0);
+    if(qty === 0) return;
+    const sub = p.price * qty; total += sub;
+    const row = document.createElement('div'); row.className='cart-row';
+    row.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:68px;height:56px;overflow:hidden;border-radius:8px">
+          <img src="${p.seed?imgSeedUrl(p.seed):(p.img||imgSeedUrl(p.name))}" style="width:100%;height:100%;object-fit:cover" alt="${p.name}">
+        </div>
+        <div>
+          <div style="font-weight:700">${p.name}</div>
+          <div style="color:var(--muted);font-size:.95rem">${formatR(p.price)} x ${qty}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <div class="qty-controls" role="group" aria-label="Kontrol jumlah ${p.name}">
+          <button onclick="changeQty(${p.id}, -1)" style="padding:6px;border:0;background:#fff;cursor:pointer" aria-label="Kurangi">-</button>
+          <div style="padding:6px">${qty}</div>
+          <button onclick="changeQty(${p.id}, 1)" style="padding:6px;border:0;background:#fff;cursor:pointer" aria-label="Tambah">+</button>
+        </div>
+        <div style="color:var(--grad1);cursor:pointer;font-weight:700" onclick="removeFromCart(${p.id})" role="button" aria-label="Hapus ${p.name}">Hapus</div>
+      </div>`;
+    cont.appendChild(row);
+  });
+  $('#cartTotal').textContent = formatR(total);
+  $('#cartTotal2').textContent = formatR(total);
+}
+
+/* ----------------- qty/ch removals ----------------- */
+function changeQty(id, delta){
+  const it = cart.find(c=>c.id===id); if(!it) return;
+  it.qty = Math.max(0, Number(it.qty) + Number(delta));
+  if(it.qty === 0) cart = cart.filter(c=>c.id !== id);
+  saveCart(); renderCartModal(); updateCartUI();
+}
+function removeFromCart(id){ cart = cart.filter(c=>c.id!==id); saveCart(); renderCartModal(); updateCartUI(); }
+
+/* ----------------- checkout controls ----------------- */
+document.getElementById('btnCheckout')?.addEventListener('click', ()=>{
+  if(!Array.isArray(cart) || cart.length===0){ showToast('Keranjang kosong', 'warning'); return; }
+  const itemCount = cart.reduce((s,i)=>s + (Number(i.qty)||0), 0);
+  showToast(`Checkout — ${itemCount} item`, 'info', 1000);
+  setTimeout(()=> { closeCart(); openCheckout(); }, 350);
+});
+document.getElementById('btnClearCart')?.addEventListener('click', ()=>{ cart=[]; saveCart(); renderCartModal(); updateCartUI(); showToast('Keranjang dikosongkan', 'info'); });
+
+function openCheckout(){ $('#checkoutModal').classList.add('show'); $('#checkoutModal').setAttribute('aria-hidden','false'); }
+function closeCheckout(){ $('#checkoutModal').classList.remove('show'); $('#checkoutModal').setAttribute('aria-hidden','true'); }
+$('#cancelCheckout').addEventListener('click', ()=> closeCheckout());
+
+/* validate phone (ID) */
+function validPhone(v){
+  if(!v) return false;
+  const s = v.replace(/\s+/g,'');
+  return /^0\d{8,12}$/.test(s) || /^\+62\d{7,12}$/.test(s);
+}
+
+$('#submitOrder').addEventListener('click', ()=>{
+  if(!Array.isArray(cart) || cart.length===0){ showToast('Keranjang kosong', 'warning'); return; }
+  const name = $('#custName').value.trim(), phone = $('#custPhone').value.trim(), addr = $('#custAddress').value.trim();
+  if(!name || !phone || !addr){ showToast('Lengkapi data pengiriman', 'warning'); return; }
+  if(!validPhone(phone)){ showToast('Nomor telepon tidak valid (contoh: 08123456789)', 'warning'); return; }
+  showToast('Memproses pembayaran...', 'info', 1400);
+  setTimeout(()=>{
+    cart = []; saveCart(); updateCartUI(); closeCheckout(); showToast('Checkout berhasil — pesanan diterima', 'success', 2200);
+    $('#custName').value=''; $('#custPhone').value=''; $('#custAddress').value=''; $('#payMethod').value='cod';
+  }, 1200);
+});
+
+/* ----------------- Admin (login/logout/CRUD) ----------------- */
+/* NOTE: admin credentials changed per request: username=zek password=7890 */
+function showLogin(){ $('#loginModal').classList.add('show'); $('#loginModal').setAttribute('aria-hidden','false'); }
+function closeLogin(){ $('#loginModal').classList.remove('show'); $('#loginModal').setAttribute('aria-hidden','true'); }
+$('#btnCancelLogin').addEventListener('click', ()=> closeLogin());
+
+$('#btnLogin').addEventListener('click', ()=>{
+  const u = $('#loginUser').value.trim(), p = $('#loginPass').value.trim();
+  if(u==='zek' && p==='7890'){ closeLogin(); openAdmin(); $('#loginUser').value=''; $('#loginPass').value=''; showToast('Login berhasil', 'success'); } 
+  else showToast('Kredensial salah', 'warning');
+});
+
+function openAdmin(){
+  // Keep header visible (so logout in header is accessible) and hide main content
+  document.querySelector('header').style.display='';
+  document.querySelectorAll('main, footer, .hero, .curve').forEach(el=>el.style.display='none');
+  $('#adminPage').style.display='block';
+  // show logout wrapper
+  document.getElementById('logoutWrap').style.display = '';
+  $('#adminLogoutBtn').setAttribute('aria-hidden','false');
+  $('#btnAdminLogout').style.display = '';
+  renderAdminCatalog();
+  renderAdminTable(); // harmless if table absent
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function logoutAdmin(){
+  // restore main view (header remains visible)
+  document.querySelector('header').style.display='';
+  document.querySelectorAll('main, footer, .hero, .curve').forEach(el=>el.style.display='');
+  $('#adminPage').style.display='none';
+  // hide logout wrapper
+  document.getElementById('logoutWrap').style.display = 'none';
+  $('#adminLogoutBtn').setAttribute('aria-hidden','true');
+  $('#btnAdminLogout').style.display = '';
+  showToast('Logout berhasil', 'info');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* render admin catalog (1 product per row) */
+function renderAdminCatalog(){
+  const wrap = $('#adminCatalog'); wrap.innerHTML = '';
+  products.forEach(p=>{
+    const card = document.createElement('div'); card.className = 'admin-product-card';
+    const imgUrl = p.seed? imgSeedUrl(p.seed) : (p.img || imgSeedUrl(p.name));
+    card.innerHTML = `
+      <img src="${imgUrl}" alt="${p.name}" loading="lazy">
+      <div class="admin-product-meta">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">${p.name}</div>
+          <div style="color:var(--muted)">${p.category}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+          <div style="font-weight:800;color:var(--grad1)">${formatR(p.price)}</div>
+          <div class="admin-actions">
+            <button class="btn btn-up" title="Naikkan harga" onclick="changePrice(${p.id}, 1.05)">🔼</button>
+            <button class="btn btn-down" title="Turunkan harga" onclick="changePrice(${p.id}, 0.95)">🔽</button>
+            <button class="btn btn-edit" title="Edit produk" onclick="openEdit(${p.id})">Edit</button>
+            <button class="btn btn-delete" title="Hapus produk" onclick="deleteProduct(${p.id})">Hapus</button>
+          </div>
+        </div>
+      </div>`;
+    wrap.appendChild(card);
+  });
+}
+
+/* fallback table renderer (kept but no HTML table in UI) */
+function renderAdminTable(){
+  const tbody = $('#adminTable tbody'); if(!tbody) return;
+  tbody.innerHTML='';
+  products.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="width:60px">${p.id}</td>
+      <td style="width:90px"><div style="width:80px;height:56px;overflow:hidden;border-radius:8px"><img src="${p.seed?imgSeedUrl(p.seed):(p.img||imgSeedUrl(p.name))}" style="width:100%;height:100%;object-fit:cover" alt="${p.name}"></div></td>
+      <td style="text-align:left">${p.name}</td>
+      <td>${p.category}</td>
+      <td>${formatR(p.price)}</td>
+      <td style="width:260px">
+        <button class="btn-small btn-up" onclick="changePrice(${p.id}, 1.05)">🔼</button>
+        <button class="btn-small btn-down" onclick="changePrice(${p.id}, 0.95)">🔽</button>
+        <button class="btn-small btn-edit" onclick="openEdit(${p.id})">Edit</button>
+        <button class="btn-small btn-delete" onclick="deleteProduct(${p.id})">Hapus</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* admin actions */
+function changePrice(id, multiplier){
+  const p = products.find(x=>x.id===id); if(!p) return;
+  p.price = Math.max(0, Math.round(p.price * multiplier));
+  saveProducts(); renderAdminCatalog(); renderAdminTable(); renderProducts(currentFilter, $('#searchInput').value || '');
+  showToast('Harga diperbarui', 'success');
+}
+
+function openEdit(id){
+  const p = products.find(x=>x.id===id); if(!p) return;
+  editingId = id;
+  $('#editImg').value = p.img || '';
+  $('#editName').value = p.name;
+  $('#editPrice').value = p.price;
+  $('#editCategory').value = p.category;
+  $('#editModal').classList.add('show'); $('#editModal').setAttribute('aria-hidden','false');
+}
+function closeEdit(){ $('#editModal').classList.remove('show'); $('#editModal').setAttribute('aria-hidden','true'); editingId = null; }
+$('#cancelEdit').addEventListener('click', ()=> closeEdit());
+$('#saveEdit').addEventListener('click', ()=>{
+  const p = products.find(x=>x.id===editingId); if(!p) return;
+  const img = $('#editImg').value.trim(); const name = $('#editName').value.trim(); const price = Number($('#editPrice').value) || p.price; const cat = $('#editCategory').value;
+  p.img = img || null; p.name = name || p.name; p.price = Math.max(0, Math.round(price)); p.category = cat;
+  p.seed = p.img ? null : p.name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'');
+  saveProducts(); renderAdminCatalog(); renderAdminTable(); renderProducts(currentFilter, $('#searchInput').value || '');
+  closeEdit(); showToast('Perubahan disimpan', 'success');
+});
+
+function deleteProduct(id){
+  if(!confirm('Hapus produk ini?')) return;
+  products = products.filter(p=>p.id!==id);
+  saveProducts(); renderAdminCatalog(); renderAdminTable(); renderProducts(currentFilter, $('#searchInput').value || '');
+  showToast('Produk dihapus', 'info');
+}
+
+/* add product */
+$('#btnAddProduct').addEventListener('click', ()=>{
+  const img = $('#adminImg').value.trim(); const name = $('#adminName').value.trim(); const price = Number($('#adminPrice').value); const cat = $('#adminCategory').value;
+  if(!name || !price || !cat){ showToast('Lengkapi data produk', 'warning'); return; }
+  const id = products.reduce((m,p)=>p.id>m?p.id:m,0)+1;
+  const seed = img ? null : name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'');
+  const icons = { fashion:'👗', elektronik:'📱', makanan:'🍲', kendaraan:'🚗', rumah:'🏠' };
+  products.push({id, name, price:Math.round(price), category:cat, img: img||null, seed, icon:icons[cat]||'🛍️'});
+  saveProducts(); renderAdminCatalog(); renderAdminTable(); renderProducts(currentFilter, $('#searchInput').value || '');
+  $('#adminImg').value=''; $('#adminName').value=''; $('#adminPrice').value='';
+  showToast('Produk ditambahkan', 'success');
+});
+
+/* reset default */
+$('#btnResetProducts').addEventListener('click', ()=>{
+  if(!confirm('Kembalikan produk ke default?')) return;
+  products = DEFAULT_PRODUCTS.slice();
+  saveProducts(); renderAdminCatalog(); renderAdminTable(); renderProducts('semua','');
+  showToast('Produk dikembalikan ke default', 'info');
+});
+
+/* ----------------- Search & Filter ----------------- */
+$('#searchBtn').addEventListener('click', ()=> renderProducts(currentFilter, $('#searchInput').value || ''));
+$('#searchInput').addEventListener('input', ()=> renderProducts(currentFilter, $('#searchInput').value || ''));
+
+function applyFilter(cat){
+  currentFilter = cat;
+  $$('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+  renderProducts(cat, $('#searchInput').value || '');
+  window.scrollTo({top: document.getElementById('products').offsetTop - 80, behavior:'smooth'});
+}
+
+/* ----------------- Slide menu ----------------- */
+function toggleSlide(){ $('#slideMenu').classList.toggle('open'); }
+function navTo(e){ e.preventDefault(); const target = e.currentTarget.dataset.target; toggleSlide(); setTimeout(()=> { const el = document.getElementById(target); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 260); }
+
+/* ----------------- Toast (accessible) ----------------- */
+function showToast(message, type='info', duration=1700){
+  const container = document.createElement('div'); container.className='toast';
+  container.style.background = (type==='success')? 'linear-gradient(90deg,#25c06b,#1fb55a)' : (type==='warning')? '#ffb020' : 'linear-gradient(90deg,var(--grad1),var(--grad2))';
+  container.style.color='#fff'; container.style.padding='10px 14px'; container.style.borderRadius='10px'; container.style.fontWeight='700';
+  container.style.marginTop='6px';
+  container.textContent = message;
+  const holder = document.getElementById('toastContainer');
+  holder.appendChild(container);
+  setTimeout(()=>{ container.style.transition='opacity .35s, transform .35s'; container.style.opacity=0; container.style.transform='translateX(8px)'; }, duration);
+  setTimeout(()=> container.remove(), duration + 450);
+}
+
+/* ----------------- Persist load/save ----------------- */
+function loadState(){ 
+  try{ 
+    const pr = localStorage.getItem(KEY_PRODUCTS); 
+    if(pr){ const arr = JSON.parse(pr); if(Array.isArray(arr) && arr.length) products = arr; } 
+    const cr = localStorage.getItem(KEY_CART); 
+    if(cr){ const carr = JSON.parse(cr); if(Array.isArray(carr)) cart = carr.map(it=>({id:Number(it.id)||0, qty:Math.max(0, Number(it.qty)||0)})).filter(it=>it.id>0 && it.qty>0); } 
+    try{
+      const saved = localStorage.getItem(THEME_KEY);
+      if(saved === 'dark') document.body.classList.add('dark');
+      else if(saved === 'light') document.body.classList.remove('dark');
+    }catch(e){}
+  }catch(e){}
+  renderProducts('semua',''); renderCategories(); updateCartUI(); 
+}
+function saveState(){ saveProducts(); saveCart(); }
+
+/* ----------------- Theme toggle (improved) ----------------- */
+(function initTheme(){
+  const tbtn = document.getElementById('themeBtn');
+  if(tbtn){
+    tbtn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+    tbtn.setAttribute('aria-pressed', document.body.classList.contains('dark') ? 'true' : 'false');
+    tbtn.addEventListener('click', ()=>{
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      tbtn.textContent = isDark ? '☀️' : '🌙';
+      tbtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      try{ localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); }catch(e){}
+      const hero = document.getElementById('home'); if(hero) hero.classList.toggle('dark', isDark);
+      showToast(isDark ? 'Dark mode aktif' : 'Light mode aktif', 'info', 900);
+    });
+  }
+})();
+
+/* ----------------- Loader hide on window load ----------------- */
+(function initLoader(){
+  const loader = document.getElementById('loaderOverlay');
+  if(!loader) return;
+  window.addEventListener('load', ()=> {
+    // leave loader visible a short moment for perceived smoothness
+    setTimeout(()=> {
+      loader.classList.add('hidden');
+      setTimeout(()=> { try{ loader.remove(); }catch(e){} }, 650);
+    }, 700);
+  });
+})();
+
+/* ----------------- Init ----------------- */
+(function init(){
+  document.querySelectorAll('.nav-link').forEach(a=> a.addEventListener('click', (e)=>{ e.preventDefault(); const t = a.dataset.target; const el = document.getElementById(t); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); } }));
+  document.getElementById('searchInput').addEventListener('keydown', (e)=> { if(e.key === 'Enter') renderProducts(currentFilter, $('#searchInput').value || ''); });
+
+  document.getElementById('cartModal').addEventListener('click', (e)=> { if(e.target === document.getElementById('cartModal')) closeCart(); });
+  document.getElementById('checkoutModal').addEventListener('click', (e)=> { if(e.target === document.getElementById('checkoutModal')) closeCheckout(); });
+  document.getElementById('loginModal').addEventListener('click', (e)=> { if(e.target === document.getElementById('loginModal')) closeLogin(); });
+  document.getElementById('editModal').addEventListener('click', (e)=> { if(e.target === document.getElementById('editModal')) closeEdit(); });
+
+  document.getElementById('btnAdminLogout').addEventListener('click', ()=> logoutAdmin());
+  document.getElementById('adminLogoutBtn').addEventListener('click', ()=> logoutAdmin());
+
+  loadState();
+  renderCategories();
+  renderProducts('semua','');
+  renderAdminCatalog();
+  renderAdminTable();
+
+  // admin page hidden initially
+  $('#adminPage').style.display='none';
+  document.getElementById('logoutWrap').style.display = 'none';
+  $('#btnAdminLogout').style.display = '';
+
+  document.getElementById('cartBtn')?.addEventListener('click', ()=> openCart());
+})();
+</script>
+
+</body>
+</html>
